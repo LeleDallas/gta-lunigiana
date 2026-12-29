@@ -24,6 +24,7 @@ import {
 import { assembleRings, type Osm, type Tags } from "./osm.ts"
 import { apartFrom } from "./overlap.ts"
 import { inPlay } from "./play-area.ts"
+import { openRoccaGate } from "./rocca-gate.ts"
 
 /** Farthest a point of interest stands from the building it is in, m: OSM's often lies on its doorstep. */
 const DOORSTEP = 10
@@ -235,10 +236,14 @@ const osmBuildings = (osm: Osm, cesena: boolean): Array<BuildingF> => {
       return assembleRings(osm, r, "outer").map((nodes) => {
         const outer = ringOf(osm, nodes)
         // The Rocca maps its separate keeps in the same relation as the curtain walls.
-        const holes =
-          cesena && r.id === ROCCA
-            ? inner.filter((hole) => hole.length > 0 && pointInRing(...hole[0]!, outer.flat()))
-            : inner
+        const rocca = cesena && r.id === ROCCA
+        const holes = rocca
+          ? inner.filter((hole) => hole.length > 0 && pointInRing(...hole[0]!, outer.flat()))
+          : inner
+        if (rocca && nodes.includes("828192091")) {
+          if (holes.length !== 1) throw new Error("The Rocca curtain needs its mapped courtyard")
+          return make(r.id, r.tags, openRoccaGate(outer, holes[0]!), [], nodes)
+        }
         return make(r.id, r.tags, outer, holes, nodes)
       })
     }),

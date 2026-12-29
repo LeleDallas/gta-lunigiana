@@ -91,9 +91,21 @@ the photos; the full fence alignment, gate and stair positions, and seating deta
 Canopy supports join the surveyed roofs to the stands, with the inner aprons set back to leave the
 front rows uncovered. The four towers stand outside the terraces and light the pitch after dusk.
 
-The Rocca's brick curtain and keeps replace the generic castle battlements with swallowtails and
-add a patrol walk around the open courtyard, following the [municipal
+The Rocca's taller brick curtain and keeps replace the generic castle battlements with swallowtails
+and add a patrol walk around the open courtyard, following the [municipal
 exhibit](https://artsandculture.google.com/story/rocca-malatestiana-comune-di-cesena/gwVx3IUCoP0kIQ?hl=it).
+From Via Cia degli Ordelaffi, the main gateway has an open iron gate and a brick vault above the
+walkable passage. The lower city and retaining walls follow OSM lines 380246058, 380246059 and
+380247101. Wall heights and the gateway profile are visual estimates.
+Outdoor equipment appears at [Via Fausto Coppi](https://calibase.org/parks/calisthenics-park-s0fl7gzb/),
+[Via Perticara](https://howtocalisthenics.com/en/spots/cesena-calisthenics-stations-italy-spot-1/),
+[Parco Cesuola](https://howtocalisthenics.com/en/spots/cesena-calisthenics-equipment-parco-cesuola-italy-spot-1/),
+and at the two stations mapped by OSM near the Ippodromo and in Macerone. Equipment has no
+exercise interaction. The Renato Serra bust, Resistance memorial, Pio VI at Palazzo del Ridotto,
+and the [two seahorse roundabouts](https://www.cesenatoday.it/sport/edmeo-lugaresi-cavalluccio-rotonda-inaugurazione.html)
+use stylized models. The roundabout sculptures stand on collidable bases in the existing islands
+of Rotonda dello Stadio and Rotonda Edmeo Lugaresi; their carriageways are unchanged.
+
 Piazza del Popolo has [Palazzo Albornoz's loggia](https://cultura.gov.it/luogo/palazzo-comunale-2)
 and clock. Piccolo Bar and Tre Papi have simplified glazed fronts and outdoor tables at their mapped
 locations. The walking routes across Piazza del Popolo and Piazza Bufalini render in the colour of

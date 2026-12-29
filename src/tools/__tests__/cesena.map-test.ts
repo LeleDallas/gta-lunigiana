@@ -13,6 +13,7 @@ import {
   manuzziPoint,
   masiniPoint,
 } from "../../sim/map/cesena-access.ts"
+import { CESENA_CIVIC, PARCO_PER_FABIO, ROCCA_GATE } from "../../sim/map/cesena-civic.ts"
 import { isMotorRoad } from "../../sim/map/kinds.ts"
 import { offsetAt } from "../../sim/map/lane-table.ts"
 import { centroid, pointInRing, segDist2 } from "../geometry.ts"
@@ -141,12 +142,17 @@ test("Piazza Aguselli has the two mapped parking surfaces and a label on the mai
 
 test("Cesena builds the Rocca's courtyard and survey-matched building heights", () => {
   const fortress = map.buildings.filter((b) => b.id === 1083815),
-    walls = fortress.filter((b) => b.holes?.length)
-  assert.equal(walls.length, 1, "only the curtain walls enclose a courtyard")
+    walls = fortress.filter((b) => b.outer.length > 80)
+  assert.equal(walls.length, 1, "one curtain surrounds the courtyard")
   assert.equal(walls[0]!.h, 7.9)
+  assert.ok(!pointInRing(-222, -312, walls[0]!.outer), "the courtyard remains uncovered")
+  const { x } = ROCCA_GATE
+  assert.ok(!crossing("walk", [x, -358], [x, -340]).blocked, "walk through the main gate")
+  assert.ok(crossing("walk", [x - 4, -358], [x - 4, -340]).blocked, "wall beside the gate")
+  assert.ok(crossing("walk", [-249, -410], [-246, -399]).blocked, "lower city wall")
   assert.deepEqual(
     fortress
-      .filter((b) => !b.holes?.length)
+      .filter((b) => b !== walls[0])
       .map((b) => b.h)
       .toSorted((a, b) => a - b),
     [10, 10, 18],
@@ -156,6 +162,36 @@ test("Cesena builds the Rocca's courtyard and survey-matched building heights", 
     map.buildings.some((b) => b.name === "Cesena" && b.type === "station" && b.h === 4.4),
     "the main station building should use its surveyed height",
   )
+})
+
+test("Cesena labels outdoor fitness sites and keeps traffic off the two sculpture plinths", () => {
+  for (const site of CESENA_CIVIC)
+    assert.ok(map.pois.some((p) => p.id === site.id && p.name === site.name))
+  for (const [x, y] of [
+    [1638.8, 509.6],
+    [1396.5, 16.7],
+  ] as const)
+    assert.ok(crossing("drive", [x - 5, y], [x, y]).blocked)
+})
+
+test("Parco per Fabio keeps its mapped field and open dog-run gate", () => {
+  const { dogRun, pitch, sites } = PARCO_PER_FABIO
+  assert.ok(
+    map.areas.some((area) => area.kind === "park" && area.name === "Parco per Fabio"),
+    "keep the mapped park's green space",
+  )
+  assert.ok(
+    map.areas.some((area) => area.kind === "pitch" && pointInRing(...pitch.center, area.rings[0]!)),
+    "keep the mapped football field inside the park",
+  )
+  for (const site of sites)
+    assert.ok(map.pois.some((poi) => poi.id === site.id && poi.name === site.name))
+  const left = dogRun.center[0] - dogRun.width / 2,
+    south = dogRun.center[1] - dogRun.length / 2
+  assert.ok(!crossing("walk", [left - 2, dogRun.center[1]], [left + 2, dogRun.center[1]]).blocked)
+  assert.ok(crossing("walk", [left - 2, south + 5], [left + 2, south + 5]).blocked)
+  const [fx, fy] = PARCO_PER_FABIO.fountain
+  assert.ok(crossing("walk", [fx - 2, fy], [fx, fy]).blocked, "the dog-area fountain has collision")
 })
 
 test("the Manuzzi's two open roofs use surveyed elevations and leave the pitch exposed", () => {

@@ -19,6 +19,7 @@ import {
 } from "../sim/map/cesena-access.ts"
 import type { Area, Barrier, Poi } from "../sim/map/index.ts"
 import { VERDI_STEPS, verdiStepPoint } from "../sim/map/verdi-steps.ts"
+import { cesenaCivic } from "./cesena-civic.ts"
 import { closed, lineVertices, ringOf } from "./features.ts"
 import {
   along,
@@ -214,8 +215,9 @@ export const cesenaSites = (
   ])
   if (piazza.tags.place !== "square" || piazza.tags.surface !== "unhewn_cobblestone")
     throw new Error(`Cesena site way ${PIAZZA} needs its stone-paved square tags`)
+  const civic = cesenaCivic()
   return {
-    pois,
+    pois: [...pois, ...civic.pois],
     barriers: [
       { kind: "wall", pts: [...step, step[0]!, step[1]!] },
       ...MANUZZI_ACCESS.flatMap((side) =>
@@ -225,6 +227,7 @@ export const cesenaSites = (
       ),
       ...standWalls(),
       ...verdiWalls(),
+      ...civic.barriers,
     ],
     areas: [
       { kind: "paved", name: squareName, rings: [piazzaRing] },
