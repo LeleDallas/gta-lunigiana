@@ -19,6 +19,7 @@ import { type Lamp, MAP } from "../sim/map/index.ts"
 import { tilesOver } from "../sim/map/tiles.ts"
 import { streetLampPiece } from "./buildings/front-lamps.ts"
 import { buildingPiece } from "./buildings/piece.ts"
+import { cesenaCivicPieces } from "./cesena-civic.ts"
 import { CHUNKS, chunkOf } from "./chunks.ts"
 import { fontanaMasini } from "./fontana-masini.ts"
 import type { Piece } from "./geometry.ts"
@@ -87,7 +88,7 @@ const areaKey = (a: number): number => BUILDINGS + 2 * ROADS + WATER + a
 /** The key of the first global piece (`Pieces.global`): every tile's piece comes before it. */
 const GLOBAL = areaKey(AREAS)
 
-/** Every global piece of the map, in draw order: railway, stations, lifts and the Cesena fountain. */
+/** Every global piece of the map, in draw order: railway, stations, lifts and Cesena landmarks. */
 const globalPieces = (roads: RoadsNear): Array<Piece> => [
   ...railPieces(roads),
   ...stationPieces(),
@@ -95,6 +96,7 @@ const globalPieces = (roads: RoadsNear): Array<Piece> => [
   ...fontanaMasini(),
   ...manuzziPieces(),
   ...manuzziAccessPieces(),
+  ...cesenaCivicPieces(),
 ]
 
 /** A piece made from the tiles: what it draws, the chunks it reaches (`rangesOf`) and how many tiles in hold it. */

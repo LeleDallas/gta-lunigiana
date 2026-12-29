@@ -11,11 +11,13 @@ import {
   manuzziRoofZ,
   manuzziStandPoint,
 } from "../../sim/map/cesena-access.ts"
+import { ROCCA_GATE } from "../../sim/map/cesena-civic.ts"
 import { MAP } from "../../sim/map/index.ts"
 import { facesOf } from "../buildings/__tests__/shapes.ts"
 import { drawFrontage, frontageOf } from "../buildings/frontage.ts"
 import { buildingPiece } from "../buildings/piece.ts"
 import { lookOf, topOf } from "../buildings/recipes.ts"
+import { cesenaCivicPieces } from "../cesena-civic.ts"
 import { emptySink } from "../geometry.ts"
 import { terrainY, yOf } from "../ground.ts"
 import { manuzziStructurePieces } from "../manuzzi-structure.ts"
@@ -35,22 +37,48 @@ const sample = (id: number, x: number, y: number) => {
 }
 
 test("the Rocca has an elevated patrol walk without roofing its courtyard", () => {
-  const curtain = sample(1083815, -219.4, -302.2).find(({ b }) => b.holes?.length === 1)
+  const curtain = sample(1083815, -219.4, -302.2).find(({ b }) => b.outer.length > 80)
   assert.ok(curtain)
   const { position, normal } = curtain.mesh
   let walk = 0,
     battlement = 0
   for (let i = 0; i < position.length; i += 9) {
     const h = position[i + 1]!
-    if (normal[i + 1]! > 0.99 && Math.abs(h - yOf(85.2)) < 0.05) {
+    if (normal[i + 1]! > 0.99 && Math.abs(h - yOf(ROCCA_GATE.crown)) < 0.05) {
       walk++
       const x = (position[i]! + position[i + 3]! + position[i + 6]!) / 3
       const y = -(position[i + 2]! + position[i + 5]! + position[i + 8]!) / 3
       assert.ok(Math.hypot(x + 222, y + 312) > 15, "patrol walk covers the middle of the courtyard")
     }
-    if (h > yOf(86.7)) battlement++
+    if (h > yOf(ROCCA_GATE.crown + 0.5)) battlement++
   }
   assert.ok(walk > 30 && battlement > 100)
+  const geometry = curtain.mesh.geometry()
+  const material = new MeshBasicMaterial()
+  const model = new Mesh(geometry, material)
+  const z = terrainY(-210, -357)
+  const through = (x: number, h: number) =>
+    new Raycaster(new Vector3(x, z + h, 357), new Vector3(0, 0, -1), 0, 15).intersectObject(model)
+  assert.equal(through(-210, 1.65).length, 0, "the gate is open at head height")
+  assert.ok(through(-210, 5).length > 0, "masonry above the gate is continuous")
+  assert.ok(through(-214, 1.65).length > 0, "masonry beside the gate remains solid")
+  geometry.dispose()
+  material.dispose()
+})
+
+test("Cesena draws a full calisthenics rig and different-sized seahorses on their traffic islands", () => {
+  const pieces = cesenaCivicPieces()
+  const height = (x: number, y: number) => {
+    residentAround([{ x, y }], 12)
+    const piece = pieces.find(({ pts }) => pts[0] === x && pts[1] === y && pts.length === 2)
+    assert.ok(piece, `missing civic fixture at ${x}, ${y}`)
+    const sink = emptySink()
+    piece.draw(() => sink, 0, 0)
+    return Math.max(...sink.solid.position.filter((_, i) => i % 3 === 1)) - terrainY(x, y)
+  }
+  assert.ok(height(-1226.3, 1309.2) > 2.4, "pull-up rig")
+  assert.ok(height(1638.8, 509.6) > 8.5, "Lugaresi seahorse and its tall plinth")
+  assert.ok(height(1396.5, 16.7) < 5, "smaller stadium seahorse")
 })
 
 test("custom Cesena façades do not draw generic frontages over their details", () => {

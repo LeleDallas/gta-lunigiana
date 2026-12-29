@@ -178,7 +178,9 @@ chunk builds only once every tile its build reads is in memory.
   connected. Its pitch and hardstanding declare the ground they read. Piazza Aguselli's markings
   stream with its parking areas. Identified Cesena buildings draw their architectural details with
   their streamed building piece; their highest roof details are reflected in the sightline's height
-  estimate.
+  estimate. Cesena's outdoor equipment, free-standing sculptures and lower fortress walls are
+  global pieces; the walls and sculpture bases share their locations with baked collision. The
+  Rocca's arched gateway is a slot in the collidable curtain footprint with a vault drawn above it.
 - **Pieces per tile** (`Pieces` in `src/render/pieces.ts`): `tileProvided(key)` makes the pieces of
   the tile's buildings, roads (a road's ribbons, then its deck on a bridge or its bore in a tunnel),
   rivers and lamps from its vectors (`tileVectors`), its lamps (`tileLamps`) and the roads'

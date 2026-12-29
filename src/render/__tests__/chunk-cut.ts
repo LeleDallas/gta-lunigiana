@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { MAP } from "../../sim/map/index.ts"
 import { streetLampPiece } from "../buildings/front-lamps.ts"
 import { buildingPiece } from "../buildings/piece.ts"
+import { cesenaCivicPieces } from "../cesena-civic.ts"
 import { chunkRect, chunkOf } from "../chunks.ts"
 import { fontanaMasini } from "../fontana-masini.ts"
 import { boxOver, emptySink, type Piece, type Sink } from "../geometry.ts"
@@ -43,7 +44,7 @@ export const linesOf = ({ roads, water }: Vectors): Array<Piece> => [
 /**
  * Every piece of `vectors` (all of the map's, or all of them round a spot) in the whole map's draw order, as a whole-map
  * build makes them: the buildings, each road's ribbons and deck or bore, the rivers, the roofs, then the railway (its crossings laid over
- * every road ribbon of `vectors`), the stations, the lifts, the fountain and the lamps (`vectors.lamps`, after the global pieces).
+ * every road ribbon of `vectors`), the stations, the lifts, the Cesena landmarks and the lamps (`vectors.lamps`, after the global pieces).
  */
 export const wholeBuild = (vectors: Vectors): Array<Piece> => {
   const lines = linesOf(vectors)
@@ -63,6 +64,7 @@ export const wholeBuild = (vectors: Vectors): Array<Piece> => {
     ...fontanaMasini(),
     ...manuzziPieces(),
     ...manuzziAccessPieces(),
+    ...cesenaCivicPieces(),
     ...vectors.lamps.items.map((lamp) => streetLampPiece(streetLampOf(lamp))),
   ]
 }

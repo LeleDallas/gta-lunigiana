@@ -1,10 +1,13 @@
+import { ROCCA_GATE } from "../../sim/map/cesena-civic.ts"
 import type { Building } from "../../sim/map/index.ts"
+import { figure } from "../cesena-civic.ts"
 import { type Corner, drape } from "../drape.ts"
 import type { Sink, Triangles } from "../geometry.ts"
 import { terrainY, yOf } from "../ground.ts"
 import { PALETTE } from "../palette.ts"
 import { prism } from "../ribbons.ts"
 import type { Look } from "./materials.ts"
+import { drawRoccaGate, isRoccaCurtain, roccaJamb } from "./rocca-gate.ts"
 
 const BRICK = 0xa26448,
   TILE = 0x874c39,
@@ -30,7 +33,7 @@ export const cesenaLook = (b: Building, look: Look): Look => {
       return {
         ...look,
         details,
-        eave: b.holes?.length ? yOf(85.2) : look.eave,
+        eave: isRoccaCurtain(b) ? yOf(ROCCA_GATE.crown) : look.eave,
         wallHex: BRICK,
         roofHex: 0x967964,
       }
@@ -143,6 +146,8 @@ export const facade = (tris: Triangles, a: Point, b: Point, base: number) => {
 const rocca = (tris: Triangles, b: Building, top: number): void => {
   // The spur below the fortress is a retaining wall; the upper enceinte and keeps carry the crenels.
   if (b.z0 < 65) return
+  const curtain = isRoccaCurtain(b)
+  if (curtain) drawRoccaGate(tris, b, top)
   const { outer } = b
   for (let i = 0; i < outer.length; i += 2) {
     const ax = outer[i]!,
@@ -150,7 +155,7 @@ const rocca = (tris: Triangles, b: Building, top: number): void => {
       bx = outer[(i + 2) % outer.length]!,
       by = outer[(i + 3) % outer.length]!,
       length = Math.hypot(bx - ax, by - ay),
-      count = Math.floor(length / 1.65)
+      count = curtain && roccaJamb(ax, ay, bx, by) ? 0 : Math.floor(length / 1.65)
     for (let n = 0; n < count; n++) {
       const t = (n + 0.5) / count,
         run = Math.min(0.65, (length / count) * 0.58) / (2 * length)
@@ -479,6 +484,15 @@ export const drawCesenaLandmark = (sink: Sink, b: Building, { eave, roof }: Look
     case 153199080:
       palazzo(tris, b, eave)
       break
+    case 70130444: {
+      const front = facade(tris, [60.4, -120.9], [66.5, -102], yOf(b.z0))
+      const mid = front.length * 0.62
+      front.arch(mid, 1.45, 4.05, 1.12, 0.18)
+      front.quad(mid - 1.13, mid + 1.13, 1.04, 1.45, TRIM, 0.24)
+      const [x, z, north] = front.point(mid, 1.45, 0.5)
+      figure(tris, x, -north, z, 3.15, false)
+      break
+    }
     case 153198438:
     case 153200766:
       squareBusiness(tris, b.id)
