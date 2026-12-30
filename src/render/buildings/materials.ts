@@ -34,6 +34,18 @@ export interface Board {
   readonly stripe: number
 }
 
+/** How a house hangs its balconies (`balconies.ts`). */
+export interface Balconies {
+  /** The windows one spans: all of its wall's where that has fewer. */
+  readonly span: number
+  /** The windows left between two along a wall; none where one hangs alone, over the door. */
+  readonly gap?: number
+  /** Whether the back has them too. */
+  readonly back?: true
+  /** Their railing's colour. */
+  readonly rail: number
+}
+
 /** What a type's buildings carry beyond walls, openings and a roof (`details.ts`). */
 interface Details {
   /** How many chimneys stand by the ridge: none on a flat roof or an annex. */
@@ -56,14 +68,34 @@ interface Details {
   readonly cornice?: true
   /** Share of the buildings with a portico along the front, where no shop takes it (`frontage.ts`). */
   readonly portico?: number
+  /** Share of the buildings with a loggia of arches at an end of the front's top storey, over another and with no shop on the front (`frontage.ts`). */
+  readonly loggia?: number
+  /** Whether a building tall enough stands open on its front, on brick piers, with no other opening (`open-front.ts`). */
+  readonly openFront?: true
+  /** Pale strips and panes on the slopes of its roof (`glass.ts`). */
+  readonly skylights?: true
+  /** Bars between its panes of glass, over its walls and its roof (`glass.ts`). */
+  readonly bars?: true
+  /** Hoops round its walls (`courses.ts`). */
+  readonly hoops?: true
   /** The board over its door: a public use's own, which a tenant's sign does not take. */
   readonly board?: Board
-  /** A slab over its door, this far each way from its middle and this far out, m, on posts where it is deep (`over-door.ts`). */
-  readonly canopy?: { readonly half: number; readonly out: number }
+  /** A slab over each of its doors, this far each way from its middle and this far out, m, on posts where it is deep, of concrete where it names no colour (`over-door.ts`). */
+  readonly canopy?: { readonly half: number; readonly out: number; readonly hex?: number }
   /** A balcony on the first floor over the door (`over-door.ts`). */
   readonly balcony?: true
   /** The Italian flag over the door (`over-door.ts`). */
   readonly flag?: true
+  /** The balconies of its upper storeys, or none (`balconies.ts`). */
+  readonly balconies?: Choice<Balconies | undefined>
+  /** Share of the buildings with roller shutters in place of its rhythm's. */
+  readonly rollers?: number
+  /** Share of the buildings with a garage door on the front, where no shop takes it (`frontage.ts`). */
+  readonly garage?: number
+  /** Share of the flat roofs that are terraces (`terrace.ts`). */
+  readonly terrace?: number
+  /** A beach club's veranda and cabins (`beach-club.ts`). */
+  readonly club?: true
 }
 
 /** How a type is drawn (GLOSSARY: Recipe); where its openings stand is `RHYTHMS`' (`facades.ts`). */
@@ -92,6 +124,11 @@ export interface Look {
   readonly stairs: boolean
   readonly belfry: boolean
   readonly portico: boolean
+  readonly balconies: Balconies | undefined
+  readonly rollers: boolean
+  readonly garage: boolean
+  readonly terrace: boolean
+  readonly loggia: boolean
 }
 
 /** `hex` with each channel scaled by `by`. */
@@ -124,6 +161,8 @@ export const NEW_TILES: Choice = [
 export const SLABS: Choice = [PALETTE.slab, PALETTE.slabLight]
 /** Flat roofs: gravel, and tar. */
 export const FLAT: Choice = [PALETTE.roofGravel, PALETTE.roofGravel, PALETTE.roofTar]
+/** Terraces on flat roofs: paved in pale stone or tiles of fired clay faded by the sun. */
+export const PAVED: Choice = [PALETTE.limestone, PALETTE.plasterSand, PALETTE.stoneLight]
 /** Bare wood: a door's, and the shutters' of a type that names none. */
 export const WOOD: Choice = [PALETTE.woodBrown]
 /** Shutters painted green or brown. */
